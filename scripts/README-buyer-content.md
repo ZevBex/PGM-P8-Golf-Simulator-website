@@ -1,7 +1,7 @@
 # Buyer planning content
 
-The published site is static. These helpers update the existing room guide,
-P8 product page, commercial system page, and their sitemap modification dates.
+The published site is static. These helpers update the room guide, P8 product,
+commercial system, product directory and installation pages and their sitemap dates.
 
 1. Use Python with `reportlab` to run `scripts/build-room-worksheet.py`.
    It writes the printable worksheet under `output/pdf/` and copies the same bytes
@@ -10,12 +10,12 @@ P8 product page, commercial system page, and their sitemap modification dates.
    `scripts/build-catalog-reference.py`. It checks the original catalog SHA256 and
    renders its complete Global Projects page without changing the photographs.
 3. Run `node scripts/enhance-buyer-pages.mjs` after any other HTML generator.
-4. Run `node scripts/enhance-system-buying-pages.mjs` last. This applies the
-   complete-system buying focus to P8 and commercial, while preserving the
-   catalog offers and enquiry form contract. Repeated runs produce the same HTML.
-   The local full-site build invokes both steps in this order. Regenerate guarded
-   local previews separately when available. Pages deploys the committed static
-   HTML; it does not run these content generators.
+4. Run `node scripts/enhance-system-buying-pages.mjs` to apply the P8 and commercial
+   content, the directory price comparison and the two-bay installation example.
+   The local full-site build invokes steps 3 and 4 in this order.
+5. Run `python scripts/prepare-inquiry-links.py . --tracked` after regenerating the
+   pages so each quote link has its source label. Regenerate the guarded preview
+   separately when available. Pages deploys the committed static HTML.
 
 `pgm-catalog-facts.json` records the visually checked package prices and source
 pages. The scanned source PDF has no extractable text. The owner confirmed on

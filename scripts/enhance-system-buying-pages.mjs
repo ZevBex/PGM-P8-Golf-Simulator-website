@@ -1,8 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+import { commercialInstallationSection, packagePriceSection } from './purchase-planning-content.mjs';
 
-// Apply after enhance-buyer-pages.mjs. Scope: P8, commercial, their sitemap dates.
+// Apply after enhance-buyer-pages.mjs, before preparing the attributed inquiry links.
 const root = path.resolve(import.meta.dirname, '..');
 const origin = 'https://mypgmgolf.com';
 const facts = JSON.parse(fs.readFileSync(path.join(root, 'scripts/pgm-catalog-facts.json'), 'utf8'));
@@ -36,9 +37,10 @@ function updateHead(html, title, description, heading, modified) {
   return html.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g, (_, text) => {
     const data = JSON.parse(text);
     for (const node of data['@graph'] || [data]) {
-      if (['WebPage', 'ItemPage'].includes(node['@type'])) {
+      if (['WebPage', 'ItemPage', 'CollectionPage', 'Article'].includes(node['@type'])) {
         node.name = title; node.description = description; node.dateModified = modified;
       }
+      if (node['@type'] === 'Article') node.headline = heading;
       if (node['@type'] === 'Product') node.description = description;
     }
     return `<script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`;
@@ -62,7 +64,7 @@ const commercialFile = 'solutions/commercial-golf-simulator/index.html';
 let commercial = fs.readFileSync(path.join(root, commercialFile), 'utf8');
 commercial = updateHead(commercial, 'Commercial Golf Simulator Packages & Cost Planning | PGM',
   'Plan a complete PGM P8 commercial golf simulator system. Compare USD catalog package prices, included equipment, bay requirements and the scope of a venue quote.',
-  'Commercial golf simulator packages for your venue.', '2026-11-25');
+  'Commercial golf simulator packages for your venue.', '2026-12-07');
 commercial = commercial.replace(/<p class="lead">[\s\S]*?<\/p>/, () => '<p class="lead">Compare complete PGM P8 systems for a golf studio, training facility or hospitality venue. Start with the equipment package, then plan bay layout, commercial software rights and the full cost of getting your venue ready to play.</p>');
 commercial = commercial.replace('<a class="button" href="#inquiry">Discuss a commercial project →</a>', '<a class="button" href="#inquiry">Request a commercial system quote →</a>');
 commercial = commercial.replace('<button class="button" type="submit">Request a commercial system quote →</button>', '<button class="button" type="submit">Discuss a commercial project →</button>');
@@ -79,7 +81,7 @@ const budgetItems = [
   ['Freight and delivery', 'Freight quote needed', 'Give PGM or your forwarder the delivery postcode and unloading access. Ask which destination charges the delivery terms cover.'],
   ['Import duties and taxes', 'Destination estimate needed', 'Give your customs broker the destination, equipment list and delivery terms. Ask which import charges you will pay locally.'],
   ['Room preparation', 'Local site quote needed', 'Give your contractor the measured plan, floor finish, ceiling obstructions and available power. Ask for an itemized site-work quote.'],
-  ['Installation and commissioning', 'Scope and fee to confirm', 'Ask PGM and your installer who mounts the equipment, calibrates the system and tests the finished bay. Request a price for the agreed work.'],
+  ['Installation and commissioning', 'Scope and fee to confirm', `Ask PGM and your installer who mounts the equipment, calibrates the system and tests each bay. Use the <a href="${b}installation.html#commercial-installation">commercial installation cost example</a> to request separate prices for bay work and shared venue work.`],
   ['Commercial software', 'Licence and fees to confirm', 'Tell PGM whether customers will pay to play. Ask for written usage rights and separate any setup fee from recurring charges.']
 ];
 const budgetRows = budgetItems.map(([item, allowance, instruction]) =>
@@ -117,13 +119,52 @@ commercial = insert(commercial, 'commercial-faq', costFaq, '<details><summary>Ca
 commercial = commercial.replace('<h2>Let’s work through your venue.</h2>', '<h2>Request a complete commercial system quote.</h2>');
 fs.writeFileSync(path.join(root, commercialFile), commercial);
 
+const directoryFile = 'products/index.html';
+const directoryHeading = 'Golf simulator packages and prices';
+const [standard, , performance] = facts.packages;
+const catalogRange = `${standard.printedPrice} to ${performance.printedPrice} USD`;
+let directory = fs.readFileSync(path.join(root, directoryFile), 'utf8');
+directory = updateHead(directory, 'Golf Simulator Packages, Prices & Components | PGM',
+  `Compare PGM P8 golf simulator packages from ${catalogRange}. See what each price includes, plan installation and find components for an existing bay.`,
+  directoryHeading, '2026-12-07');
+const showroomPhoto = 'assets/optimized/seo-commercial-golf-experiences-630w-2120b829bd5f.webp';
+const showroomSmall = 'assets/optimized/seo-commercial-golf-experiences-384w-72eee2112744.webp';
+const heroPhoto = `<img src="../${showroomPhoto}" srcset="../${showroomSmall} 384w, ../${showroomPhoto} 630w" sizes="(max-width:760px) calc(100vw - 36px), (max-width:1250px) 46vw, 565px" alt="A player in a PGM simulator bay with a ceiling-mounted projector, impact screen and hitting mat" width="630" height="355" decoding="async" fetchpriority="high">`;
+directory = directory.replace(/(<meta (?:property="og:image"|name="twitter:image") content=")[^"]*/g, (_, prefix) => prefix + origin + '/' + showroomPhoto);
+const datedStyles = /(assets\/seo-enhancements\.css\?v=)[\w-]+/;
+directory = directory.replace(datedStyles, (_, prefix) => prefix + '20261207');
+const directoryHero = `<div class="hero-grid"><div><div class="eyebrow">PGM P8 equipment</div><h1>${directoryHeading}</h1>
+<p class="lead">PGM P8 equipment packages range from ${catalogRange} per bay. Compare projection and playing surfaces below, or <a href="#components">browse components for an existing bay</a>.</p>
+<div class="actions"><a class="button" href="#systems">Compare package prices ↓</a><a class="button secondary" href="../support/request-a-quote/?product=OTHER&amp;from=products#inquiry">Discuss your equipment →</a></div></div>
+<figure class="hero-image package-bay-photo">${heroPhoto}</figure></div></div>`;
+const breadcrumbs = /(<nav class="breadcrumbs"[^>]*>[\s\S]*?<\/nav>)[\s\S]*?<section class="section" id="systems">[\s\S]*?<\/section>/;
+assert.ok(breadcrumbs.test(directory), 'The product directory header or system section is missing');
+directory = directory.replace(breadcrumbs, (_, nav) => nav + directoryHero + packagePriceSection(facts));
+fs.writeFileSync(path.join(root, directoryFile), directory);
+
+const installationFile = 'installation.html';
+let installation = fs.readFileSync(path.join(root, installationFile), 'utf8');
+installation = installation.replace(datedStyles, (_, prefix) => prefix + '20261207');
+installation = updateHead(installation, 'Golf Simulator Installation & Commercial Bay Planning | PGM',
+  'Plan your PGM golf simulator installation. See a two-bay equipment budget, measure the room and request itemized costs for site work, setup and handover.',
+  'Plan your golf simulator installation.', '2026-12-07');
+installation = installation.replace(/<p class="lead">[\s\S]*?<\/p>/, '<p class="lead">For a home studio, measure the clear room and mark the hitting position. For a commercial venue, map each bay and the routes that players and equipment will share. Use that plan to agree on site work and commissioning with your installer.</p>');
+if (!installation.includes('href="#commercial-installation"')) {
+  const heroActions = /(<p class="lead">[\s\S]*?<\/p>\s*<div class="actions">[\s\S]*?)(<\/div>)/;
+  assert.ok(heroActions.test(installation), 'The installation guide hero actions are missing');
+  installation = installation.replace(heroActions, (_, actions, end) => actions + '<a class="button secondary" href="#commercial-installation">See the two-bay cost example ↓</a>' + end);
+}
+installation = insert(installation, 'commercial-installation', commercialInstallationSection(facts), '<section class="section alt" id="scope">');
+installation = installation.replace('<a href="./installation.html"><strong>Installation planning →</strong><span>Prepare dimensions, site work and handover information.</span></a>', '<a href="./solutions/commercial-golf-simulator/#catalog-projects"><strong>Commercial bay layouts →</strong><span>Compare side-by-side bays and a bay with lounge seating.</span></a>');
+fs.writeFileSync(path.join(root, installationFile), installation);
+
 const sitemapFile = path.join(root, 'sitemap.xml');
 let sitemap = fs.readFileSync(sitemapFile, 'utf8');
-for (const [file, modified] of [[p8File, '2026-11-17'], [commercialFile, '2026-11-25']]) {
+for (const [file, modified] of [[p8File, '2026-11-17'], [commercialFile, '2026-12-07'], [directoryFile, '2026-12-07'], [installationFile, '2026-12-07']]) {
   const url = origin + '/' + file.replace(/index\.html$/, '');
   const re = new RegExp(`(<loc>${url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</loc>\\s*<lastmod>)[^<]+`);
   assert.ok(re.test(sitemap), `Sitemap URL missing: ${url}`);
   sitemap = sitemap.replace(re, (_, p) => p + modified);
 }
 fs.writeFileSync(sitemapFile, sitemap);
-console.log('Updated P8 and commercial complete-system buying content.');
+console.log('Updated the P8, commercial, product directory and installation pages.');

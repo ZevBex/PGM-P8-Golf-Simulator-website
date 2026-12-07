@@ -13,4 +13,7 @@
 .buyer-paths strong,.buyer-paths span{display:block}.buyer-paths strong{font-size:.9rem}.buyer-paths span{font-size:.78rem;color:#b5c4c5;margin-top:6px}
 .table-scroll th[scope=row],.table-scroll thead th:first-child{position:sticky;left:0;z-index:1;min-width:140px;max-width:210px;background:#11201e}
 .table-scroll thead th:first-child{z-index:2}
+.package-bay-photo img{height:auto;aspect-ratio:auto}
+#systems .grid + .fine-print,#commercial-installation .grid + p{margin-top:24px}
+#commercial-installation .grid + p{max-width:80ch}
 @media(max-width:760px){.text-hero{padding:20px 0 42px}.buyer-paths>.wrap{grid-template-columns:1fr;gap:10px}.buyer-paths a{padding:6px 14px}.grid.one .product-card{grid-template-columns:1fr}.grid.one .product-card img{grid-row:auto;height:210px;margin-bottom:24px}.table-scroll th[scope=row],.table-scroll thead th:first-child{min-width:130px;max-width:150px;padding-inline:12px}}

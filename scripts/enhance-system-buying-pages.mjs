@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { componentBuyingPages } from './component-buying-content.mjs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import { commercialInstallationSection, packagePriceSection } from './purchase-planning-content.mjs';
@@ -158,13 +159,25 @@ installation = insert(installation, 'commercial-installation', commercialInstall
 installation = installation.replace('<a href="./installation.html"><strong>Installation planning →</strong><span>Prepare dimensions, site work and handover information.</span></a>', '<a href="./solutions/commercial-golf-simulator/#catalog-projects"><strong>Commercial bay layouts →</strong><span>Compare side-by-side bays and a bay with lounge seating.</span></a>');
 fs.writeFileSync(path.join(root, installationFile), installation);
 
+const componentDate = '2026-12-09';
+for (const page of componentBuyingPages) {
+  const file = path.join(root, page.file);
+  let html = updateHead(fs.readFileSync(file, 'utf8'), page.title, page.description, page.heading, componentDate);
+  const lead = /<p class="lead">[\s\S]*?<\/p>/;
+  assert.ok(lead.test(html), `Missing product introduction in ${page.file}`);
+  html = html.replace(lead, () => `<p class="lead">${page.lead}</p>`);
+  const details = section('buying-guide', page.sectionHeading, page.intro, `<div class="prose">${page.body}</div>`);
+  html = insert(html, 'buying-guide', details, `<section class="section alt" id="${page.before}">`);
+  fs.writeFileSync(file, html);
+}
+
 const sitemapFile = path.join(root, 'sitemap.xml');
 let sitemap = fs.readFileSync(sitemapFile, 'utf8');
-for (const [file, modified] of [[p8File, '2026-11-17'], [commercialFile, '2026-12-07'], [directoryFile, '2026-12-07'], [installationFile, '2026-12-07']]) {
+for (const [file, modified] of [[p8File, '2026-11-17'], [commercialFile, '2026-12-07'], [directoryFile, '2026-12-07'], [installationFile, '2026-12-07'], ...componentBuyingPages.map(page => [page.file, componentDate])]) {
   const url = origin + '/' + file.replace(/index\.html$/, '');
   const re = new RegExp(`(<loc>${url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</loc>\\s*<lastmod>)[^<]+`);
   assert.ok(re.test(sitemap), `Sitemap URL missing: ${url}`);
   sitemap = sitemap.replace(re, (_, p) => p + modified);
 }
 fs.writeFileSync(sitemapFile, sitemap);
-console.log('Updated the P8, commercial, product directory and installation pages.');
+console.log('Updated the system and component buying pages.');

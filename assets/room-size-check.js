@@ -50,6 +50,7 @@
     measurementLine = `Clear room dimensions (depth × width × lowest height): ${values} ${unit}.`;
     feedback.hidden = true;
     addToInquiry.hidden = false;
+    window.pgmAnalytics?.event('room_check_complete');
   });
 
   addToInquiry.addEventListener('click', () => {
@@ -68,6 +69,7 @@
 
     inquiry.value = nextMessage;
     copiedLine = measurementLine;
+    window.pgmAnalytics?.event('room_check_added');
     feedback.textContent = 'Measurements added to your inquiry. Review them before sending.';
     feedback.hidden = false;
     inquiry.focus();

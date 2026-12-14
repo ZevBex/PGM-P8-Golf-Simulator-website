@@ -12,7 +12,9 @@ commercial system, product directory and installation pages and their sitemap da
 3. Run `node scripts/enhance-buyer-pages.mjs` after any other HTML generator.
 4. Run `node scripts/enhance-system-buying-pages.mjs` to apply the P8 and commercial
    content, the directory price comparison and the two-bay installation example.
-   The local full-site build invokes steps 3 and 4 in this order.
+   The local full-site build invokes steps 3 and 4 in this order. Step 4 also runs
+   finalize-buyer-flow.mjs to update the quote page, privacy copy, home price link
+   and shared asset revisions. Re-run the finalizer after shared script or CSS edits.
 5. Run `python scripts/prepare-inquiry-links.py . --tracked` after regenerating the
    pages so each quote link has its source label. Regenerate the guarded preview
    separately when available. Pages deploys the committed static HTML.

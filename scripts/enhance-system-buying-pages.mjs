@@ -50,10 +50,10 @@ function updateHead(html, title, description, heading, modified) {
 
 const p8File = 'products/pgm-p8-golf-simulator/index.html';
 let p8 = fs.readFileSync(path.join(root, p8File), 'utf8');
-p8 = updateHead(p8, 'PGM P8 Golf Simulator Packages, Prices & Room Size',
-  'Compare complete PGM P8 golf simulator packages: Standard $13,300, Flagship $15,100 and Performance $19,400 USD. Check equipment, room size and quotation scope.',
-  'PGM P8 complete golf simulator packages.', '2026-11-17');
-p8 = p8.replace(/<p class="lead">[\s\S]*?<\/p>/, () => '<p class="lead">Choose a complete PGM P8 simulator system with shot tracking, software, projection, computer and playing surfaces. Compare three catalog packages from $13,300 USD, then confirm the configuration and delivery scope for your home or commercial venue.</p>');
+p8 = updateHead(p8, 'PGM P8 Golf Simulator Prices & Packages | From $13,300',
+  'Compare PGM P8 equipment packages from $13,300 USD. See what each includes, check room dimensions and request a quote for delivery, installation and software rights.',
+  'PGM P8 complete golf simulator packages.', '2026-12-14');
+p8 = p8.replace(/<p class="lead">[\s\S]*?<\/p>/, () => '<p class="lead">P8 equipment starts at $13,300 USD. Compare three packages for home or commercial use. Ask for delivery, installation and software rights to be itemized for your location.</p>');
 p8 = p8.replace('<a class="button" href="#inquiry">Request a P8 configuration →</a>', '<a class="button" href="#inquiry">Request a complete-system quote →</a>');
 p8 = p8.replace('<button class="button" type="submit">Request a complete-system quote →</button>', '<button class="button" type="submit">Request a P8 configuration →</button>');
 p8 = p8.replace('<h2>Confirm the final order and installation scope.</h2>', '<h2>What to confirm in a complete golf simulator system.</h2>');
@@ -65,11 +65,11 @@ const commercialFile = 'solutions/commercial-golf-simulator/index.html';
 let commercial = fs.readFileSync(path.join(root, commercialFile), 'utf8');
 commercial = updateHead(commercial, 'Commercial Golf Simulator Packages & Cost Planning | PGM',
   'Plan a complete PGM P8 commercial golf simulator system. Compare USD catalog package prices, included equipment, bay requirements and the scope of a venue quote.',
-  'Commercial golf simulator packages for your venue.', '2026-12-07');
-commercial = commercial.replace(/<p class="lead">[\s\S]*?<\/p>/, () => '<p class="lead">Compare complete PGM P8 systems for a golf studio, training facility or hospitality venue. Start with the equipment package, then plan bay layout, commercial software rights and the full cost of getting your venue ready to play.</p>');
+  'Commercial golf simulator packages for your venue.', '2026-12-14');
+commercial = commercial.replace(/<p class="lead">[\s\S]*?<\/p>/, () => '<p class="lead">Plan a single bay or a full venue. P8 equipment starts at $13,300 USD per Standard package. Compare equipment, software rights and local installation costs separately.</p>');
 commercial = commercial.replace('<a class="button" href="#inquiry">Discuss a commercial project →</a>', '<a class="button" href="#inquiry">Request a commercial system quote →</a>');
 commercial = commercial.replace('<button class="button" type="submit">Request a commercial system quote →</button>', '<button class="button" type="submit">Discuss a commercial project →</button>');
-commercial = commercial.replace(/<nav class="jump-links" aria-label="On this page">[\s\S]*?<\/nav>/, () => '<nav class="jump-links" aria-label="On this page"><a href="#packages">Packages & cost</a><a href="#one-bay-budget">Single-bay budget</a><a href="#applications">Venue types</a><a href="#catalog-projects">Layout photos</a><a href="#planning">Bay planning</a><a href="#operation">Daily operation</a><a href="#venue-brief">Prepare a quote brief</a></nav>');
+commercial = commercial.replace(/<nav class="jump-links" aria-label="On this page">[\s\S]*?<\/nav>/, () => '<nav class="jump-links" aria-label="On this page"><a href="#packages">Packages & cost</a><a href="#bay-quote">Single-bay budget</a><a href="#applications">Venue types</a><a href="#catalog-projects">Layout photos</a><a href="#planning">Bay planning</a><a href="#operation">Daily operation</a><a href="#venue-brief">Prepare a quote brief</a></nav>');
 if (!commercial.includes('href="../../assets/buyer-planning.css')) commercial = commercial.replace('</head>', '<link rel="stylesheet" href="../../assets/buyer-planning.css?v=20261116"></head>');
 
 commercial = commercial.replace(/(assets\/buyer-planning\.css\?v=)\d+/, (_, prefix) => prefix + '20261118');
@@ -118,6 +118,16 @@ commercial = insert(commercial, 'catalog-projects', projects, '<section class="s
 const costFaq = `<details><summary>How much does a complete commercial golf simulator cost?</summary><p>The PGM catalog lists P8 Standard at $13,300 USD, Flagship at $15,100 USD and Performance at $19,400 USD. These are catalog equipment-package references. Your commercial quote must also identify software rights, freight, destination charges, site preparation, installation and any ongoing costs.</p></details><details><summary>What is included in the complete P8 system?</summary><p>The catalog lists shot tracking, P8 software, automatic tee-up, a mirror touchscreen kiosk, sound, an impact screen, playing surfaces, a projector and a computer. Projection, computer grade and the motion plate vary by package. Compare the <a href="#packages">three packages</a> and confirm the supplied models and local work in writing.</p></details>`;
 commercial = insert(commercial, 'commercial-faq', costFaq, '<details><summary>Can PGM P8 be discussed for a commercial golf venue?</summary>');
 commercial = commercial.replace('<h2>Let’s work through your venue.</h2>', '<h2>Request a complete commercial system quote.</h2>');
+const outline = `<section class="wrap" id="bay-quote"><div class="quote-outline">
+<div class="eyebrow">Single-bay budget</div><h2>What will you pay now and after opening?</h2>
+<div class="quote-costs">
+<div><h3>Equipment · from $13,300 USD</h3><p>Start with the P8 Standard catalog price. Confirm the detector, computer, projector, screen, enclosure and flooring line by line.</p></div>
+<div><h3>Ongoing costs</h3><p>Ask which commercial rights, courses and support services need a separate fee or renewal. <a href="../../support/software-and-warranty/">Check software terms</a>.</p></div>
+<div><h3>Delivery and site work</h3><p>Give the destination and clear room dimensions. Split freight, duties, preparation and installation by who pays and who performs the work. <a href="../../installation.html#commercial-installation">See a two-bay example</a>.</p></div>
+</div><div class="actions"><a class="button" href="#inquiry" data-add-brief>Add a one-bay brief to my inquiry →</a><a href="#one-bay-budget">View the full budget worksheet ↓</a></div>
+</div></section>`;
+commercial = insert(commercial, 'quote-outline', outline, '<section class="section" id="applications">');
+if (!commercial.includes('id="briefStatus"')) commercial = commercial.replace('<div class="field full inquiry-selection">', '<div class="field full inquiry-selection"><span role="status" id="briefStatus"></span>');
 fs.writeFileSync(path.join(root, commercialFile), commercial);
 
 const directoryFile = 'products/index.html';
@@ -173,7 +183,7 @@ for (const page of componentBuyingPages) {
 
 const sitemapFile = path.join(root, 'sitemap.xml');
 let sitemap = fs.readFileSync(sitemapFile, 'utf8');
-for (const [file, modified] of [[p8File, '2026-11-17'], [commercialFile, '2026-12-07'], [directoryFile, '2026-12-07'], [installationFile, '2026-12-07'], ...componentBuyingPages.map(page => [page.file, componentDate])]) {
+for (const [file, modified] of [[p8File, '2026-12-14'], [commercialFile, '2026-12-14'], [directoryFile, '2026-12-07'], [installationFile, '2026-12-07'], ...componentBuyingPages.map(page => [page.file, componentDate])]) {
   const url = origin + '/' + file.replace(/index\.html$/, '');
   const re = new RegExp(`(<loc>${url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</loc>\\s*<lastmod>)[^<]+`);
   assert.ok(re.test(sitemap), `Sitemap URL missing: ${url}`);
@@ -181,3 +191,5 @@ for (const [file, modified] of [[p8File, '2026-11-17'], [commercialFile, '2026-1
 }
 fs.writeFileSync(sitemapFile, sitemap);
 console.log('Updated the system and component buying pages.');
+
+await import('./finalize-buyer-flow.mjs');

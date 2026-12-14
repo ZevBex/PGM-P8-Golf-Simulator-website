@@ -38,6 +38,55 @@
   } catch { internalTest = query.get('pgm_test') === '1'; }
   if (internalTest) document.documentElement.dataset.pgmInternalTest = 'true';
   const landingCampaign = cleanCampaign(Object.fromEntries(Object.keys(campaignValues).map(field => [field, query.get(field)])));
+  // Keep referral hints separate from GA's campaign settings. A Google referrer
+  // alone does not distinguish an ad from a search result.
+  const visitKey = 'pgm-visit-v1';
+  const visitPages = new Set([
+    "/about.html",
+    "/guides/golf-simulator-room-size/",
+    "/",
+    "/installation.html",
+    "/partners/golf-simulator-distributor/",
+    "/products/ball-return.html",
+    "/products/hitting-mats.html",
+    "/products/impact-screen.html",
+    "/products/",
+    "/products/mirror-console.html",
+    "/products/motion-platform.html",
+    "/products/pgm-p8-golf-simulator/",
+    "/products/quick-assembly-enclosure-mkpc001.html",
+    "/products/quick-assembly-enclosure-mkpc002.html",
+    "/projects.html",
+    "/solutions/commercial-golf-simulator/",
+    "/solutions/",
+    "/support/request-a-quote/",
+    "/support/software-and-warranty/"
+]);
+  const referrals = new Map([
+    ['google.com', 'google'], ['www.google.com', 'google'], ['www.google.ca', 'google'],
+    ['www.google.co.uk', 'google'], ['www.google.com.au', 'google'], ['www.google.de', 'google'],
+    ['bing.com', 'bing'], ['www.bing.com', 'bing'], ['cn.bing.com', 'bing'],
+    ['www.linkedin.com', 'linkedin'], ['www.youtube.com', 'youtube'],
+    ...Array.from(aiSources, site => [site, site])
+  ]);
+  let visit;
+  function startVisit() {
+    let source = '';
+    try { source = new URL(document.referrer).hostname; } catch { /* No available referrer. */ }
+    const tagged = ['gclid','gbraid','wbraid','msclkid','utm_medium','utm_source'].some(k => query.has(k));
+    const external = source && !['mypgmgolf.com', 'www.mypgmgolf.com'].includes(source);
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(visitKey));
+      if (!external && !tagged && saved && saved.expires > Date.now() && visitPages.has(saved.path)) {
+        return { path: saved.path, hint: [...referrals.values()].includes(saved.hint) ? saved.hint : '', expires: saved.expires };
+      }
+      if (external || tagged) sessionStorage.removeItem(campaignKey);
+    } catch { /* Storage is optional. */ }
+    const path = location.pathname.replace(/\/index\.html$/, '/');
+    const next = { path: visitPages.has(path) ? path : '', hint: tagged ? '' : referrals.get(source) || '', expires: Date.now() + 1800000 };
+    try { sessionStorage.setItem(visitKey, JSON.stringify(next)); } catch { /* Current page only. */ }
+    return next;
+  }
   function readCampaign() {
     try {
       const saved = JSON.parse(sessionStorage.getItem(campaignKey));
@@ -71,9 +120,11 @@
     gtag('consent', 'update', consent(allowed ? 'granted' : 'denied'));
     if (!allowed) {
       clearAnalyticsCookies();
-      try { sessionStorage.removeItem(campaignKey); } catch { /* Storage unavailable. */ }
+      visit = null;
+      try { sessionStorage.removeItem(visitKey); sessionStorage.removeItem(campaignKey); } catch { /* Storage unavailable. */ }
       return;
     }
+    if (!visit) visit = startVisit();
     if (loaded) return;
     loaded = true;
     gtag('js', new Date());
@@ -98,6 +149,8 @@
   }
   function hide() {
     panel.hidden = true;
+    panel.classList.remove('review-choice');
+    panel.querySelector('details').open = false;
     if (panel.contains(document.activeElement)) (returnFocus?.isConnected ? returnFocus : settings).focus({ preventScroll: true });
   }
   function save(state) {
@@ -107,6 +160,7 @@
   }
   settings.addEventListener('click', () => {
     returnFocus = settings;
+    panel.classList.add('review-choice');
     panel.hidden = false;
     panel.querySelector('h2').focus({ preventScroll: true });
   });
@@ -123,7 +177,15 @@
   });
 
   // Only fixed labels are allowed. Never pass form values, email addresses or link URLs.
+  const formIds = ['demo', 'contact', 'partner', 'product', 'commercial', 'guide', 'quote'];
   const labels = {
+    inquiry_open: { target: ['inline', 'quote', 'dialog'] },
+    inquiry_start: { form_id: formIds },
+    inquiry_error: { form_id: formIds, reason: ['validation','verification','network','response'] },
+    room_check_complete: {},
+    room_check_added: {},
+    quote_brief_added: {},
+    package_compare: {},
     generate_lead: { form_id: ['demo', 'contact', 'partner', 'product', 'commercial', 'guide', 'quote'], product_id: window.pgmInquiry?.productIds || [], inquiry_type: ['system', 'component', 'installation', 'dealer'], source_page_id: window.pgmInquiry?.sourceIds || [] },
     catalog_request_success: {},
     contact_click: { method: ['whatsapp', 'email', 'phone'] }
@@ -132,27 +194,54 @@
     channel() {
       if (!allowed || readChoice() !== 'accepted') return '';
       const campaign = readCampaign();
-      return campaign ? campaign.campaign_source + '/' + campaign.campaign_medium : '';
+      if (campaign) return campaign.campaign_source + '/' + campaign.campaign_medium;
+      return visit?.hint && visit.expires > Date.now() ? visit.hint + '/referral' : '';
     },
     event(name, params = {}) {
       if (!allowed || !Object.hasOwn(labels, name)) return;
       const clean = {};
+      if (visit?.path && visit.expires > Date.now()) clean.landing_path = visit.path;
       for (const [field, values] of Object.entries(labels[name])) if (values.includes(params[field])) clean[field] = params[field];
       gtag('event', name, clean);
     }
   });
+  for (const form of document.querySelectorAll('#contentInquiry,#inlineContactForm,#demoForm')) {
+    const form_id = form.dataset.formId || (form.id === 'demoForm' ? 'demo' : 'contact');
+    let started = false, invalid = false;
+    form.addEventListener('input', event => {
+      if (started || !allowed || event.target.type === 'hidden') return;
+      started = true;
+      window.pgmAnalytics.event('inquiry_start', { form_id });
+    });
+    form.addEventListener('invalid', () => {
+      if (invalid) return;
+      invalid = true;
+      window.pgmAnalytics.event('inquiry_error', { form_id, reason: 'validation' });
+      queueMicrotask(() => { invalid = false; });
+    }, true);
+    form.addEventListener('reset', () => { started = false; });
+  }
   document.addEventListener('click', event => {
+    if (event.target.closest('[data-demo]')) window.pgmAnalytics.event('inquiry_open', {target:'dialog'});
     const link = event.target.closest('a[href]');
     if (!link) return;
     let method;
     try {
       const url = new URL(link.href);
+      if (url.origin === location.origin) {
+        if (url.pathname === '/support/request-a-quote/' || ['#inquiry','#contact'].includes(url.hash)) {
+          window.pgmAnalytics.event('inquiry_open', {target: url.pathname === '/support/request-a-quote/' ? 'quote' : 'inline'});
+        }
+        if (['#packages', '#systems'].includes(url.hash)) window.pgmAnalytics.event('package_compare');
+      }
       if (['wa.me', 'api.whatsapp.com', 'web.whatsapp.com'].includes(url.hostname)) method = 'whatsapp';
       else if (url.protocol === 'mailto:') method = 'email';
       else if (url.protocol === 'tel:') method = 'phone';
     } catch { return; }
     if (method) window.pgmAnalytics.event('contact_click', { method });
   });
+  // In flow on first visit. The footer opens the same control in place.
+  document.querySelector('header')?.after(panel);
   const saved = readChoice();
   apply(saved);
   panel.hidden = !!saved;

@@ -165,7 +165,12 @@ extend('projects.html','<section class="section alt" id="brief">',`<section clas
 <article class="card"><img src="./assets/optimized/pgm-catalog-adjacent-bays.jpg" width="516" height="309" style="max-width:100%;height:auto" loading="lazy" alt="Adjacent simulator screens, dividers and consoles"><h3>Several hitting bays</h3><p>Number each proposed bay on your drawing. Record its clear width, depth and lowest overhead point, then mark columns, dividers and the shared entrance route. Separate per-bay costs from work shared by the venue.</p><a href="./installation.html#budget">Estimate equipment for several bays →</a></article>
 <article class="card"><img src="./assets/optimized/pgm-catalog-bay-with-seating.jpg" width="516" height="309" style="max-width:100%;height:auto" loading="lazy" alt="Simulator bay and nearby seating in a catalog venue"><h3>One screen with lounge seating</h3><p>Draw the seated area and its access route separately from the hitting area. Mark doors, fixed tables and circulation space before measuring the available bay. Ask the installer to review the separation.</p><a href="./solutions/commercial-golf-simulator/#bay-quote">Prepare a one-bay quote brief →</a></article>
 </div><p>Source · <a href="./assets/pgm-golf-simulator-catalog.pdf#page=27">PGM catalog, PDF page 27</a>. Planning a residential space? <a href="./solutions/garage-golf-simulator/#checklist">Print the garage survey sheet</a>.</p></div></section>`);
+const {venuePages}=await import('./venue-pages.mjs');
+const venuePaths=venuePages({shell,footer,garageURL,site,head,asset,publish,read,facts});
 let xml=read('sitemap.xml');
+for (const route of venuePaths) {
+  if (!xml.includes('<loc>'+site+route+'</loc>')) xml=xml.replace('</urlset>','  <url><loc>'+site+route+'</loc><lastmod>'+today+'</lastmod></url>\n</urlset>');
+}
 if (!xml.includes('<loc>'+garageURL+'</loc>')) xml=xml.replace('</urlset>',`  <url><loc>${garageURL}</loc><lastmod>${today}</lastmod></url>\n</urlset>`);
 xml=xml.replace(/<loc>([^<]+)<\/loc>\s*<lastmod>[^<]+/g,(entry,url)=>updated.has(url)?'<loc>'+url+'</loc><lastmod>'+today:entry);
 save('sitemap.xml',xml);

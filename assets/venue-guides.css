@@ -1,0 +1,35 @@
+.ref-head{padding:32px 0 38px;max-width:950px}
+.ref-head h1{max-width:22ch;font-size:clamp(2.15rem,4.8vw,4.25rem);line-height:1.07;text-wrap:balance}
+.ref-head p{max-width:70ch}
+.ref-layout{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:start;padding-bottom:56px}
+.ref-layout>*{min-width:0}
+.ref-layout h2,.ref-results h3{font-size:1.35rem;line-height:1.28;margin:0 0 16px}
+.venue-group{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0 26px}
+.venue-group label{display:flex;flex-direction:column;justify-content:space-between;gap:6px;color:var(--muted);font-size:.94rem;min-width:0}
+.venue-group input{border:1px solid #405b5d;background:#071113;padding:11px 12px;border-radius:7px;color:white;width:100%;font:600 1.05rem system-ui}
+.venue-group input:focus{outline:2px solid var(--green)}
+.ref-layout [hidden]{display:none!important}
+.ref-results{background:linear-gradient(130deg,#112c27,#0b1518);border:1px solid #375950;border-radius:18px;padding:clamp(18px,3vw,32px);overflow-wrap:anywhere}
+.ref-results dl{margin:18px 0 25px}
+.ref-results dl>div,#venue-scenarios div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid #34504b;padding:10px 0}
+.ref-results dd{font-weight:650;margin:0}
+#venue-net{color:var(--green);font:bold clamp(1.65rem,3vw,2.5rem) system-ui}
+#venue-net.loss{color:#ffbd89}
+.ref-results p{color:#c5d7d3}
+.ref-results .button{margin-top:16px}
+.ref-drawing{margin:0}
+.ref-drawing svg{width:100%;height:auto;display:block}
+.ref-drawing figcaption{color:var(--muted);margin-top:15px;font-size:.93rem}
+.ref-list{display:grid;gap:15px}
+.ref-list a{display:block;border-bottom:1px solid var(--line);padding:0 0 15px}
+.ref-list small{display:block;color:var(--muted);margin-top:5px;font-size:.95rem;line-height:1.5}
+@media(max-width:840px){.ref-layout{grid-template-columns:1fr}.ref-head{padding:18px 0 22px}}
+@media(max-width:460px){.venue-group{grid-template-columns:1fr;gap:10px}.ref-layout .card{padding:17px}}
+@media print{
+ body,main *{color:black!important;background:white!important;box-shadow:none!important}
+ header,footer,.breadcrumbs,.skip-link,#analyticsChoice,button,.actions,main>.section,.ref-head p,.ref-head .eyebrow{display:none!important}
+ .wrap{width:100%}.ref-head,.ref-layout{padding:0}.ref-head h1{font-size:21pt;max-width:none}
+ .ref-layout{grid-template-columns:1fr 1fr;gap:14px}.ref-layout,.ref-layout *{font-size:10pt!important}
+ .venue-group{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .ref-layout .card,.ref-results{padding:12px}.venue-group input{padding:4px}
+}

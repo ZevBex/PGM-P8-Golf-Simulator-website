@@ -38,3 +38,5 @@ customers, installation services and product claims must not become PGM facts.
 Research evidence stays under local verification and is excluded from Pages.
 
 The system buying pass applies enhance-organic-planning.mjs before the final cache revision pass. It rebuilds the garage page using the guide shell, updates the sitemap and links, and renders catalog equipment prices. Keep solutions/garage-golf-simulator/index.html tracked before running prepare-inquiry-links.py. After changing the shared tool scripts or CSS run steps 4 and 5.
+
+The organic planning step also builds the resource library and venue calculator in scripts/venue-pages.mjs. Track the two guide pages before running steps 4 and 5. Refresh assets/pgm-garage-survey.pdf from the garage print layout when that worksheet changes. The calculator accepts user inputs only and its analytics event carries no business figures.

@@ -43,6 +43,8 @@
   const visitKey = 'pgm-visit-v1';
   const visitPages = new Set([
     "/about.html",
+    "/guides/golf-simulator-resources/",
+    "/guides/golf-simulator-roi-calculator/",
     "/guides/golf-simulator-room-size/",
     "/",
     "/installation.html",
@@ -183,6 +185,7 @@
     inquiry_open: { target: ['inline', 'quote', 'dialog'] },
     inquiry_start: { form_id: formIds },
     inquiry_error: { form_id: formIds, reason: ['validation','verification','network','response'] },
+    venue_calculated: {},
     budget_calculated: {},
     budget_added: {},
     room_check_complete: {},

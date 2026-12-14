@@ -192,4 +192,5 @@ for (const [file, modified] of [[p8File, '2026-12-14'], [commercialFile, '2026-1
 fs.writeFileSync(sitemapFile, sitemap);
 console.log('Updated the system and component buying pages.');
 
+await import('./enhance-organic-planning.mjs');
 await import('./finalize-buyer-flow.mjs');

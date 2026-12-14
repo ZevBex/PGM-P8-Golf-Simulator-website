@@ -59,6 +59,7 @@
     "/projects.html",
     "/solutions/commercial-golf-simulator/",
     "/solutions/",
+    "/solutions/garage-golf-simulator/",
     "/support/request-a-quote/",
     "/support/software-and-warranty/"
 ]);
@@ -177,16 +178,18 @@
   });
 
   // Only fixed labels are allowed. Never pass form values, email addresses or link URLs.
-  const formIds = ['demo', 'contact', 'partner', 'product', 'commercial', 'guide', 'quote'];
+  const formIds = ['demo', 'contact', 'partner', 'product', 'commercial', 'guide', 'installation', 'quote'];
   const labels = {
     inquiry_open: { target: ['inline', 'quote', 'dialog'] },
     inquiry_start: { form_id: formIds },
     inquiry_error: { form_id: formIds, reason: ['validation','verification','network','response'] },
+    budget_calculated: {},
+    budget_added: {},
     room_check_complete: {},
     room_check_added: {},
     quote_brief_added: {},
     package_compare: {},
-    generate_lead: { form_id: ['demo', 'contact', 'partner', 'product', 'commercial', 'guide', 'quote'], product_id: window.pgmInquiry?.productIds || [], inquiry_type: ['system', 'component', 'installation', 'dealer'], source_page_id: window.pgmInquiry?.sourceIds || [] },
+    generate_lead: { form_id: ['demo', 'contact', 'partner', 'product', 'commercial', 'guide', 'installation', 'quote'], product_id: window.pgmInquiry?.productIds || [], inquiry_type: ['system', 'component', 'installation', 'dealer'], source_page_id: window.pgmInquiry?.sourceIds || [] },
     catalog_request_success: {},
     contact_click: { method: ['whatsapp', 'email', 'phone'] }
   };

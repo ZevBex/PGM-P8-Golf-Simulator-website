@@ -17,8 +17,57 @@
   let measurementLine = '';
   let copiedLine = '';
 
+  const units = document.getElementById('room-unit');
+  const fields = dimensions.map(name => form.elements.namedItem(name));
+  const inches = fields.map((field,i)=>{
+    const label = document.createElement('label');
+    label.htmlFor = field.id + '-in';
+    label.textContent = 'Additional inches';
+    const inch = document.createElement('input');
+    Object.assign(inch, { id:label.htmlFor, type:'number', min:'0', step:'any', inputMode:'decimal', placeholder:'0' });
+    inch.setAttribute('aria-label', dimensions[i] + ' in additional inches');
+    field.after(label,inch);
+    return inch;
+  });
+  let previous = units.value;
+  const round = n => String(Number(n.toFixed(8)));
+  function changeUnits() {
+    const next = units.value;
+    fields.forEach((field,i)=>{
+      const inch = inches[i], label = inch.previousElementSibling;
+      const wasValid = field.value && field.validity.valid && (previous!=='mixed' || inch.validity.valid);
+      const ft = previous === 'mixed' ? Number(field.value)+Number(inch.value)/12 :
+        previous === 'm' ? Number(field.value)/metresPerFoot : Number(field.value);
+      field.step = next==='mixed' ? '1' : 'any';
+      field.min = next==='mixed' ? '1' : '0.01';
+      if(previous!==next) inch.setCustomValidity('');
+      inch.hidden = label.hidden = inch.disabled = next !== 'mixed';
+      if (previous !== next) {
+        field.value = wasValid ? next === 'mixed' ? String(Math.floor(Number(round(ft)))) :
+          round(next==='m'?ft*metresPerFoot:ft) : '';
+        inch.value = wasValid && next==='mixed'?round(Math.max(0,(ft-Number(field.value))*12)):'';
+      }
+      field.placeholder = next==='m'?'Metres':'Feet';
+      field.previousElementSibling.textContent = ['Clear depth','Clear width','Lowest clear ceiling height'][i]+(next==='m'?' (m)':' (ft)');
+    });
+    previous = next;
+  }
+  changeUnits();
+  units.addEventListener('change',changeUnits);
+  for(const example of document.querySelectorAll('[data-room-example]')){
+    example.hidden = false;
+    example.addEventListener('click',()=>{
+      units.value='ft';
+      changeUnits();
+      const values=example.dataset.roomExample.split(' ');
+      fields.forEach((field,i)=>{field.value=values[i]});
+      form.requestSubmit();
+      form.scrollIntoView({block:'start'});
+    });
+  }
   form.hidden = false;
-  form.addEventListener('input', () => {
+  form.addEventListener('input', e => {
+    if (inches.includes(e.target)) e.target.setCustomValidity(e.target.valueAsNumber>=12 ? 'Enter less than 12 inches. Add whole feet to the field above.' : '');
     references.forEach(({ output }) => { output.hidden = true; });
     feedback.hidden = true;
     addToInquiry.hidden = true;
@@ -29,16 +78,15 @@
     if (!form.reportValidity()) return;
 
     const unit = form.elements.namedItem('unit').value;
-    const fields = dimensions.map(dimension => form.elements.namedItem(dimension));
-    const measurements = fields.map(field => field.valueAsNumber);
-    const unitInMetres = unit === 'ft' ? metresPerFoot : 1;
+    const measurements = fields.map((field,i) => field.valueAsNumber + (unit==='mixed'?Number(inches[i].value)/12:0));
+    const unitInMetres = unit === 'm' ? 1 : metresPerFoot;
     for (const { output, label, metres } of references) {
       const shortages = [];
       measurements.forEach((value, index) => {
         const deficit = metres[index] / unitInMetres - value;
-        if (deficit <= 0) return;
+        if (deficit <= 1e-8) return;
         const amount = deficit < 0.01 ? 'less than 0.01' : number.format(deficit);
-        shortages.push(`${dimensions[index]} short by ${amount} ${unit}`);
+        shortages.push(`${dimensions[index]} short by ${amount} ${unit==='mixed'?'ft':unit}`);
       });
       output.textContent = shortages.length
         ? `${label}: ${shortages.join(', ')}.`
@@ -46,8 +94,8 @@
       output.hidden = false;
     }
 
-    const values = fields.map(field => field.value).join(' × ');
-    measurementLine = `Clear room dimensions (depth × width × lowest height): ${values} ${unit}.`;
+    const values = fields.map((field,i) => unit==='mixed' ? field.value+' ft '+(inches[i].value||'0')+' in' : field.value).join(' × ') + (unit==='mixed' ? '' : ' '+unit);
+    measurementLine = `Clear room dimensions (depth × width × lowest height): ${values}.`;
     feedback.hidden = true;
     addToInquiry.hidden = false;
     window.pgmAnalytics?.event('room_check_complete');

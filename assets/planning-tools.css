@@ -1,0 +1,41 @@
+.calc-layout{display:grid;grid-template-columns:1.12fr 1fr;gap:clamp(22px,4vw,62px);align-items:start;margin:30px 0 58px}
+.calc-layout>*,.calc-layout fieldset{min-width:0}
+.calc-layout fieldset{border:0;padding:0;margin:0 0 22px}
+.calc-layout legend{font-weight:750;font-size:1.1rem;padding-bottom:12px}
+.cost-row{display:grid;grid-template-columns:1fr minmax(108px,32%);gap:12px;align-items:center;padding:12px 0;border-top:1px solid #304142}
+.calc-layout small{display:block;color:#aeC2c0;font-size:.81rem;font-weight:400}
+.cost-row input{padding:12px 9px;background:#060c0e;border:1px solid #526867;border-radius:8px;color:#f5fff7;font-size:16px;width:100%;min-width:0;text-align:right}
+.budget-reset{background:none;color:#c2d7d3;text-decoration:underline;text-underline-offset:4px;border:0;min-height:44px}
+.estimate{background:linear-gradient(145deg,#12332d,#091618);border:1px solid #3e655a;border-radius:18px;padding:clamp(18px,3vw,36px);position:sticky;top:105px;overflow-wrap:anywhere}
+.estimate h3{font-size:2.2rem;margin:8px 0}
+.estimate dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,40%);font-size:.9rem}
+.estimate dt,.estimate dd{border-top:1px solid #37534d;padding:12px 0;margin:0}
+.estimate dd{text-align:right;font-variant-numeric:tabular-nums}
+.estimate dt:nth-of-type(5),.estimate dd:nth-of-type(5),#estimate-status{color:#82ff95;font-weight:750}
+#budget-results>p,#budget-feedback{font-size:.89rem;color:#c7dcd6}
+#budget-actions a{width:100%;text-align:center}
+.room-drawing{margin:0;border-radius:14px;border:1px solid #36514b;background:#0d1b1b;overflow:hidden}
+.room-drawing svg{display:block;width:100%;height:auto}
+.room-drawing figcaption{padding:14px 20px;border-top:1px solid #38524b;font-size:.88rem;color:#c9dcd7}
+.room-examples{margin-top:20px}
+.room-examples button{margin-top:8px}
+.room-size-form .field{align-content:start}
+.room-size-form .field input{max-width:100%}
+.garage-check{list-style:none;padding:0;counter-reset:steps}
+.garage-check li{display:flex;gap:18px;border-top:1px solid #344c45;padding:16px 0;align-items:flex-start}
+.garage-check input{width:21px;height:21px;flex:none;accent-color:#61eb75}
+.garage-check label{cursor:pointer;flex:1}
+.garage-check strong{display:block}
+.garage-check .writing{display:none}
+@media(max-width:820px),(max-height:740px){.estimate{position:static}}
+@media(max-width:820px){.calc-layout{grid-template-columns:1fr}}
+@media print{
+ body:has(#checklist) :is(header,footer,#analyticsChoice,.skip-link,main>div,main>section:not(#checklist),#checklist button,#checklist a,#checklist .actions){display:none!important}
+ body:has(#checklist),body:has(#checklist) #checklist,body:has(#checklist) #checklist *{background:white!important;color:black!important;box-shadow:none!important}
+ #checklist{padding:0;font-size:11pt}
+ #checklist h2{font-size:20pt}
+ #checklist .wrap{width:100%}
+ .garage-check input{color-scheme:light;accent-color:black}
+ .garage-check li{break-inside:avoid;padding:9px 0}
+ .garage-check .writing{display:block;height:20pt;border-bottom:1px solid #999}
+}

@@ -30,7 +30,7 @@ const bayPlan = section('single-bay-plan', 'Will a single-screen golf simulator 
 <p>Send your clear depth, width and lowest height, a side photo of any overhead obstruction, and whether left- and right-handed players will share the bay. The installer can then review the hitting position and swing space with you.</p>
 <a href="#inquiry">Send my room dimensions →</a></div></div>`);
 
-const roomCheck = section('room-size-check', 'Check your golf simulator room dimensions', `
+const roomCheck = section('room-size-check', 'Golf simulator room size calculator', `
 <form id="room-size-form" class="form-grid room-size-form" aria-describedby="room-size-help" hidden>
   <div class="field full">
     <label for="room-unit">Measurement units</label>
@@ -65,7 +65,7 @@ const catalogPriceNote = `<p class="note" id="catalog-price-note">Catalog packag
 const catalogProjects = section('catalog-projects', 'Installation photographs in the PGM catalog.', `<div class="split"><div class="prose"><h3>See home, commercial and golf-store examples.</h3><p>The catalog's Global Projects page includes photographs labelled Commercial Project, Home Project, Golf Store and Trade Show, alongside other application examples.</p><p>Use these photographs to discuss the screen layout, room finish and type of installation you have in mind. For a reference relevant to your project, ask the team about its configuration, room dimensions and installation scope.</p><a class="button secondary" href="${base}${catalog.source}#page=${catalog.projectPdfPage}" target="_blank" rel="noopener noreferrer">View catalog project photographs · PDF ↗</a><p class="fine-print">Source: PGM catalog, PDF page ${catalog.projectPdfPage} / printed page ${catalog.projectPrintedPage}. Reviewed 16 November 2026.</p></div><figure class="buyer-case"><a href="${base}${catalog.source}#page=${catalog.projectPdfPage}" target="_blank" rel="noopener noreferrer"><img src="${base}${catalog.projectImage}" width="${catalog.projectImageWidth}" height="${catalog.projectImageHeight}" alt="PGM catalog Global Projects page with commercial, home and golf-store installation photographs" loading="lazy" decoding="async"></a><figcaption>Complete catalog project page. Open the source PDF for a larger view.</figcaption></figure></div>`);
 
 const configurations = [
-  {file:'guides/golf-simulator-room-size/index.html', title:'Golf Simulator Room Dimensions & Ceiling Height | PGM', description:'Check your golf simulator room dimensions in feet or metres against PGM’s single-screen layouts. Compare ceiling height and request a room review.', heading:'Golf simulator room dimensions & ceiling height.', kind:'room', modified:'2026-11-25'},
+  {file:'guides/golf-simulator-room-size/index.html', title:'Golf Simulator Room Size Calculator & Ceiling Height | PGM', description:'Enter depth, width and ceiling height in feet or metres. Compare your room with PGM golf simulator layouts, check obstructions and download a measuring worksheet.', heading:'Golf simulator room dimensions & ceiling height.', kind:'room', modified:'2026-12-21'},
   {file:'products/pgm-p8-golf-simulator/index.html', title:'PGM P8 Golf Simulator Prices, Packages & Room Size', description:'Compare PGM P8 catalog prices and Standard, Flagship and Performance packages. Watch the demo, view installation photographs and check room requirements.', heading:'PGM P8 golf simulator prices.', kind:'product', modified:'2026-11-17'}
 ];
 for (const config of configurations) {
@@ -80,7 +80,7 @@ for (const config of configurations) {
     .replace(/<h1>.*?<\/h1>/, `<h1>${escape(config.heading)}</h1>`);
   if (!html.includes('assets/buyer-planning.css')) html = html.replace('</head>', `<link rel="stylesheet" href="${base}assets/buyer-planning.css?v=20261116"></head>`);
   if (config.kind === 'room') {
-    html = html.replace(/Room planning guide · updated \d+ November 2026/, 'Room planning guide · updated 25 November 2026');
+    html = html.replace(/Room planning guide · updated \d+ November 2026/, 'Room planning guide · updated 21 December 2026');
     html = html.replace(/(assets\/buyer-planning\.css\?v=)\d+/, (_, asset) => asset + '20261125');
     if (!html.includes('assets/room-size-check.js')) html = html.replace('</head>', `<script defer src="${base}assets/room-size-check.js?v=20261125"></script></head>`);
     html = insert(html, 'single-bay-plan', bayPlan, '<section class="section" id="dimensions">');

@@ -38,7 +38,7 @@ function head(s,title,desc,h1){
 }
 function publish(f,s){save(f,s);updated.add(site+f.replace(/index\.html$/,''))}
 function extend(f,anchor,body){publish(f,put(load(f),anchor,body))}
-extend('index.html','</p></div><div class="planning-faq-grid">',' <a href="solutions/#home-packages" style="color:#a4ffaf;text-underline-offset:4px">Compare home golf simulator packages</a> or <a href="solutions/garage-golf-simulator/" style="color:#a4ffaf;text-underline-offset:4px">plan a garage setup</a>.');
+extend('index.html','</p></div><div class="planning-faq-grid">',' <a href="solutions/#home-packages" style="color:#a4ffaf;text-underline-offset:4px">Compare home golf simulator packages</a>, <a href="solutions/garage-golf-simulator/" style="color:#a4ffaf;text-underline-offset:4px">plan a garage setup</a> or <a href="projects.html" style="color:#a4ffaf;text-underline-offset:4px">see simulator layouts and project photos</a>.');
 const p8='products/pgm-p8-golf-simulator/index.html';
 let product=put(load(p8),'<p>The catalog uses descriptive computer grades','<p><a href="../hitting-mats.html">Compare PGM hitting mat sizes and turf height</a> before you specify the finished floor level. Confirm the model supplied in your quote.</p>');
 publish(p8,put(product,'<div class="buyer-next" id="system-buying-route">','<p>For a home studio, <a href="../../solutions/#home-packages">compare home packages by use</a>. For a shared space, <a href="../../solutions/garage-golf-simulator/">check the garage door and parking layout</a> before choosing a projector.</p>'));
@@ -172,5 +172,5 @@ for (const route of venuePaths) {
   if (!xml.includes('<loc>'+site+route+'</loc>')) xml=xml.replace('</urlset>','  <url><loc>'+site+route+'</loc><lastmod>'+today+'</lastmod></url>\n</urlset>');
 }
 if (!xml.includes('<loc>'+garageURL+'</loc>')) xml=xml.replace('</urlset>',`  <url><loc>${garageURL}</loc><lastmod>${today}</lastmod></url>\n</urlset>`);
-xml=xml.replace(/<loc>([^<]+)<\/loc>\s*<lastmod>[^<]+/g,(entry,url)=>updated.has(url)?'<loc>'+url+'</loc><lastmod>'+today:entry);
+xml=xml.replace(/<loc>([^<]+)<\/loc>\s*<lastmod>[^<]+/g,(entry,url)=>updated.has(url) && entry.split('<lastmod>').pop() < today ? '<loc>'+url+'</loc><lastmod>'+today : entry);
 save('sitemap.xml',xml);

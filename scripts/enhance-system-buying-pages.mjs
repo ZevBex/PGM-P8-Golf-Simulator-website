@@ -63,10 +63,10 @@ fs.writeFileSync(path.join(root, p8File), p8);
 
 const commercialFile = 'solutions/commercial-golf-simulator/index.html';
 let commercial = fs.readFileSync(path.join(root, commercialFile), 'utf8');
-commercial = updateHead(commercial, 'Commercial Golf Simulator Packages & Cost Planning | PGM',
-  'Plan a complete PGM P8 commercial golf simulator system. Compare USD catalog package prices, included equipment, bay requirements and the scope of a venue quote.',
-  'Commercial golf simulator packages for your venue.', '2026-12-14');
-commercial = commercial.replace(/<p class="lead">[\s\S]*?<\/p>/, () => '<p class="lead">Plan a single bay or a full venue. P8 equipment starts at $13,300 USD per Standard package. Compare equipment, software rights and local installation costs separately.</p>');
+commercial = updateHead(commercial, 'Commercial Golf Simulator Prices & Bay Costs | PGM P8',
+  'Compare three PGM P8 commercial golf simulator packages from $13,300 to $19,400 USD. Estimate equipment per bay, then budget for software, delivery and site work.',
+  'Commercial golf simulator packages for your venue.', '2026-12-21');
+commercial = commercial.replace(/<p class="lead">[\s\S]*?<\/p>/, () => '<p class="lead">At catalog prices, two P8 Standard packages cost $26,600 USD for equipment ($13,300 per bay). Budget separately for commercial software rights, shipping, duties and installation. <a href="#packages">Compare all three packages</a>.</p>');
 commercial = commercial.replace('<a class="button" href="#inquiry">Discuss a commercial project →</a>', '<a class="button" href="#inquiry">Request a commercial system quote →</a>');
 commercial = commercial.replace('<button class="button" type="submit">Request a commercial system quote →</button>', '<button class="button" type="submit">Discuss a commercial project →</button>');
 commercial = commercial.replace(/<nav class="jump-links" aria-label="On this page">[\s\S]*?<\/nav>/, () => '<nav class="jump-links" aria-label="On this page"><a href="#packages">Packages & cost</a><a href="#bay-quote">Single-bay budget</a><a href="#applications">Venue types</a><a href="#catalog-projects">Layout photos</a><a href="#planning">Bay planning</a><a href="#operation">Daily operation</a><a href="#venue-brief">Prepare a quote brief</a></nav>');
@@ -183,7 +183,7 @@ for (const page of componentBuyingPages) {
 
 const sitemapFile = path.join(root, 'sitemap.xml');
 let sitemap = fs.readFileSync(sitemapFile, 'utf8');
-for (const [file, modified] of [[p8File, '2026-12-14'], [commercialFile, '2026-12-14'], [directoryFile, '2026-12-07'], [installationFile, '2026-12-07'], ...componentBuyingPages.map(page => [page.file, componentDate])]) {
+for (const [file, modified] of [[p8File, '2026-12-14'], [commercialFile, '2026-12-21'], [directoryFile, '2026-12-07'], [installationFile, '2026-12-07'], ...componentBuyingPages.map(page => [page.file, componentDate])]) {
   const url = origin + '/' + file.replace(/index\.html$/, '');
   const re = new RegExp(`(<loc>${url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</loc>\\s*<lastmod>)[^<]+`);
   assert.ok(re.test(sitemap), `Sitemap URL missing: ${url}`);

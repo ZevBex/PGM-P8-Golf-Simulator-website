@@ -1,0 +1,28 @@
+name: Notify IndexNow
+on:
+  workflow_run:
+    workflows: ["Deploy static website to Pages"]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  indexnow:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.event != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - name: Compare against the previous successful Pages deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
+        run: |
+          set -euo pipefail
+          base=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/runs?branch=main&status=success&per_page=30" --jq "[.workflow_runs[] | select(.run_number < $RUN_NUMBER)][0].head_sha // empty")
+          [[ "$base" =~ ^[0-9a-f]{40}$ ]]
+          git fetch --no-tags --depth=1 origin "$base"
+          python3 scripts/notify-indexnow.py "$base" --submit
